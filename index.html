@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Финансовый помощник — прототип (демо-данные)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F2F4F7}
+a{color:#0E7A33}a:hover{color:#0A5C26}
+.nv:hover{background:#EEF1F4}
+.tb:hover{color:#0E7A33}
+.btn:hover{background:#0B6E2B}
+.gh:hover{background:#E3F4E8}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th,.t td{border-bottom:1px solid #E6E9EE;padding:12px 14px;text-align:left;vertical-align:top}
+.t thead th{background:#F7F8FA;color:#5B6470;font-weight:500;font-size:13px}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+.t tfoot td,.t tfoot th{border-top:1px solid #D5DAE1;border-bottom:none;font-weight:600}
+input[type=range]{accent-color:#138A36;width:100%}
+
+button{-webkit-tap-highlight-color:transparent}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<template id="tpl">
+<div style="min-height: 100vh; background: #F2F4F7; font-family: Inter, system-ui, sans-serif; color: #1F2329; font-size: 14px">
+
+<div style="background: #1F2329; color: #FFFFFF; font-size: 13px; padding: 8px 24px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center">
+<span style="background: #FFD84D; color: #1F2329; font-weight: 700; border-radius: 4px; padding: 2px 8px">ПРОТОТИП</span>
+<span>Концепт для конкурса инноваций. Все компании, суммы и предложения демонстрационные, это не банковский сервис.</span>
+</div>
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E6E9EE; padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#138A36"></circle><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-weight: 700; font-size: 17px">Бизнес Онлайн</span>
+</div>
+<div style="display: flex; flex-direction: column; padding-left: 16px; border-left: 1px solid #E6E9EE">
+<span style="font-weight: 600">ООО «Северный ветер»</span>
+<span style="color: #5B6470; font-size: 12px">Оптовая торговля стройматериалами · демо-клиент</span>
+</div>
+<div style="flex: 1 1 auto"></div>
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="color: #5B6470; font-size: 13px">Счёт ··· 4471 · <strong style="color: #1F2329">{{ nowBalance }}</strong></span>
+<span style="width: 36px; height: 36px; border-radius: 50%; background: #E3F4E8; color: #0E7A33; display: flex; align-items: center; justify-content: center; font-weight: 600">АК</span>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0">
+
+<nav aria-label="Разделы" style="flex: 1 1 220px; max-width: 260px; background: #FFFFFF; border-right: 1px solid #E6E9EE; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; align-self: stretch">
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="8">
+<button class="nv" data-on-click="{{ n.go }}" style="outline-offset: 2px; {{ n.style }}">{{ n.label }}<sc-if value="{{ n.isNew }}" hint-placeholder-val="{{ false }}"><span style="margin-left: auto; background: #138A36; color: #FFFFFF; font-size: 11px; font-weight: 600; border-radius: 10px; padding: 2px 8px">Новое</span></sc-if></button>
+</sc-for>
+<div style="margin-top: 16px; padding: 12px; border-radius: 10px; background: #F7F8FA; color: #5B6470; font-size: 12px; line-height: 1.45">В прототипе работает только раздел «Финансовый помощник».</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; max-width: 1180px">
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between">
+<div>
+<h1 style="margin: 0; font-size: 28px; font-weight: 700">Финансовый помощник</h1>
+<p style="margin: 6px 0 0; color: #5B6470">Прогноз денег по данным расчётного счёта. Обновлено сегодня, 12 декабря, в 09:00.</p>
+</div>
+<span style="background: #E3F4E8; color: #0E7A33; border-radius: 16px; padding: 6px 12px; font-size: 13px; font-weight: 500">ИИ-прогноз · точность на истории 91% (демо)</span>
+</div>
+
+<sc-if value="{{ isMain }}" hint-placeholder-val="{{ true }}">
+<div role="tablist" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #E6E9EE">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+<button class="tb" role="tab" data-on-click="{{ t.pick }}" style="outline-offset: 2px; {{ t.style }}">{{ t.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ showAlertRed }}" hint-placeholder-val="{{ true }}">
+<section style="background: #FFF1F1; border: 1px solid #F3C2C3; border-radius: 14px; padding: 20px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+<div style="width: 44px; height: 44px; border-radius: 50%; background: #D62D30; display: flex; align-items: center; justify-content: center; flex: 0 0 44px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6M12 17h.01" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"></path></svg></div>
+<div style="flex: 1 1 360px; min-width: 0">
+<div style="font-size: 18px; font-weight: 700; color: #A31F22">Через {{ gapInDays }} дн., {{ gapStart }}, на счёте не хватит {{ gapDepth }}</div>
+<div style="margin-top: 6px; color: #3B4048; line-height: 1.5">Разрыв продлится до {{ gapEnd }}. Причины: зарплата 5 января, новогодние каникулы без поступлений и годовые премии 29 декабря. Деньги вернутся с оплатой от ТД «Вершина-Юг» 15 января.</div>
+</div>
+<button class="btn" data-on-click="{{ openOffer }}" style="background: #138A36; color: #FFFFFF; border: none; border-radius: 10px; padding: 14px 22px; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; min-height: 48px">Закрыть разрыв за 1 клик</button>
+</section>
+</sc-if>
+
+<sc-if value="{{ showAlertGreen }}" hint-placeholder-val="{{ false }}">
+<section style="background: #EAF7EE; border: 1px solid #B9E3C6; border-radius: 14px; padding: 20px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+<div style="width: 44px; height: 44px; border-radius: 50%; background: #138A36; display: flex; align-items: center; justify-content: center; flex: 0 0 44px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+<div style="flex: 1 1 360px; min-width: 0">
+<div style="font-size: 18px; font-weight: 700; color: #0E7A33">Разрыв закрыт: овердрафт {{ creditStr }} включится сам {{ gapStart }}</div>
+<div style="margin-top: 6px; color: #3B4048; line-height: 1.5">Погасится из поступлений {{ repayStr }}. Зарплата и налоги уйдут вовремя.</div>
+</div>
+<button class="gh" data-on-click="{{ resetDemo }}" style="background: #FFFFFF; color: #0E7A33; border: 1px solid #B9E3C6; border-radius: 10px; padding: 12px 18px; font: inherit; font-weight: 500; cursor: pointer; min-height: 44px">Сбросить демо</button>
+</section>
+</sc-if>
+
+<sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border-radius: 14px; padding: 18px"><div style="color: #5B6470; font-size: 13px">Остаток сейчас</div><div style="font-size: 24px; font-weight: 700; margin-top: 6px">{{ nowBalance }}</div></div>
+<div style="background: #FFFFFF; border-radius: 14px; padding: 18px"><div style="color: #5B6470; font-size: 13px">Минимум за 90 дней</div><div style="font-size: 24px; font-weight: 700; margin-top: 6px; color: {{ ov.minColor }}">{{ ov.minStr }}</div><div style="color: #5B6470; font-size: 12px; margin-top: 4px">{{ ov.minDate }}</div></div>
+<div style="background: #FFFFFF; border-radius: 14px; padding: 18px"><div style="color: #5B6470; font-size: 13px">Прогноз на 11 марта</div><div style="font-size: 24px; font-weight: 700; margin-top: 6px">{{ ov.endStr }}</div></div>
+<div style="background: #FFFFFF; border-radius: 14px; padding: 18px"><div style="color: #5B6470; font-size: 13px">Контрагенты под риском</div><div style="font-size: 24px; font-weight: 700; margin-top: 6px; color: #B54708">2 из 14</div><div style="color: #5B6470; font-size: 12px; margin-top: 4px">ждём от них 5,1 млн ₽</div></div>
+</div>
+
+<section style="background: #FFFFFF; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-size: 18px">Прогноз остатка на счёте</h2>
+<div role="group" aria-label="Горизонт прогноза" style="display: flex; gap: 4px; background: #F2F4F7; border-radius: 10px; padding: 4px">
+<sc-for list="{{ horizons }}" as="h" hint-placeholder-count="3">
+<button data-on-click="{{ h.pick }}" style="outline-offset: 2px; {{ h.style }}">{{ h.label }}</button>
+</sc-for>
+</div>
+</div>
+<div style="position: relative; height: 260px; margin-left: 64px">
+<sc-for list="{{ ov.ylabels }}" as="y" hint-placeholder-count="4">
+<span style="position: absolute; left: -64px; width: 56px; text-align: right; top: {{ y.top }}; transform: translateY(-50%); font-size: 11px; color: #5B6470">{{ y.label }}</span>
+</sc-for>
+<svg viewBox="0 0 1000 260" preserveAspectRatio="none" style="width: 100%; height: 260px; display: block" role="img" aria-label="График прогноза остатка">
+<path d="{{ ov.grid }}" fill="none" stroke="#E6E9EE" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+<path d="{{ ov.area }}" fill="#E3F4E8"></path>
+<path d="{{ ov.neg }}" fill="#F9CFD0"></path>
+<path d="{{ ov.zero }}" fill="none" stroke="#9AA3AE" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></path>
+<path d="{{ ov.line }}" fill="none" stroke="#138A36" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
+</svg>
+<span style="position: absolute; left: {{ ov.minLeft }}; top: {{ ov.minTop }}; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: {{ ov.minColor }}; border: 2px solid #FFFFFF; box-sizing: border-box"></span>
+<span style="position: absolute; left: {{ ov.minLeft }}; top: {{ ov.minTop }}; transform: translate(-50%, 12px); background: #1F2329; color: #FFFFFF; font-size: 12px; border-radius: 6px; padding: 4px 8px; white-space: nowrap">{{ ov.minDate }}: {{ ov.minStr }}</span>
+</div>
+<div style="position: relative; height: 18px; margin-left: 64px">
+<sc-for list="{{ ov.ticks }}" as="k" hint-placeholder-count="4">
+<span style="position: absolute; left: {{ k.left }}; font-size: 12px; color: #5B6470; white-space: nowrap">{{ k.label }}</span>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: #5B6470">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 3px; background: #138A36"></span>Прогноз остатка</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; background: #F9CFD0"></span>Кассовый разрыв</span>
+<span>Учтены: зарплата, ЕНП, аренда, поставщики, ожидаемые оплаты покупателей</span>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+<section style="background: #FFFFFF; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px">Подсказки помощника</h2>
+<div style="border: 1px solid #E6E9EE; border-radius: 12px; padding: 14px"><div style="font-weight: 600">Перенесите оплату ПромСталь с 26 декабря на 15 января</div><div style="color: #5B6470; margin-top: 4px; line-height: 1.45">По договору отсрочка до 30 дней без пени. Разрыв сократится на 2,4 млн ₽ и закроется полностью.</div></div>
+<div style="border: 1px solid #E6E9EE; border-radius: 12px; padding: 14px"><div style="font-weight: 600">Попросите предоплату 30% у ТД «Вершина-Юг»</div><div style="color: #5B6470; margin-top: 4px; line-height: 1.45">Последние 3 оплаты пришли с задержкой 9–14 дней. Предоплата снизит риск по 3,6 млн ₽.</div></div>
+<div style="border: 1px solid #E6E9EE; border-radius: 12px; padding: 14px"><div style="font-weight: 600">С 16 января свободно около 3 млн ₽ на 10 дней</div><div style="color: #5B6470; margin-top: 4px; line-height: 1.45">Их можно разместить на короткий депозит и получить около 15 тыс. ₽ (демо-ставка).</div></div>
+</section>
+<section style="background: #FFFFFF; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px">Крупные платежи впереди</h2>
+<sc-for list="{{ upcoming }}" as="u" hint-placeholder-count="5">
+<div style="display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid #F0F2F5">
+<span style="width: 64px; color: #5B6470; font-size: 13px">{{ u.date }}</span>
+<span style="flex: 1 1 auto">{{ u.name }}</span>
+<span style="font-weight: 600; color: {{ u.color }}">{{ u.sum }}</span>
+</div>
+</sc-for>
+</section>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCounter }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border-radius: 14px; padding: 18px"><div style="color: #5B6470; font-size: 13px">Ждём от покупателей за 90 дней</div><div style="font-size: 24px; font-weight: 700; margin-top: 6px">41,2 млн ₽</div></div>
+<div style="background: #FFFFFF; border-radius: 14px; padding: 18px"><div style="color: #5B6470; font-size: 13px">Под высоким и средним риском</div><div style="font-size: 24px; font-weight: 700; margin-top: 6px; color: #B54708">5,1 млн ₽</div></div>
+<div style="background: #FFFFFF; border-radius: 14px; padding: 18px"><div style="color: #5B6470; font-size: 13px">Средняя задержка оплат</div><div style="font-size: 24px; font-weight: 700; margin-top: 6px">4,2 дня</div><div style="color: #5B6470; font-size: 12px; margin-top: 4px">было 2,1 дня полгода назад</div></div>
+</div>
+<section style="background: #FFFFFF; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px">Риск неплатежа по покупателям</h2>
+<p style="margin: 0; color: #5B6470">ИИ смотрит на платёжную дисциплину, обороты по счетам и открытые данные о компании.</p>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 760px">
+<thead><tr>
+<th scope="col" style="width: 26%">Покупатель</th>
+<th scope="col" style="width: 14%; text-align: right">Ждём</th>
+<th scope="col" style="width: 12%">Срок</th>
+<th scope="col" style="width: 14%">Риск</th>
+<th scope="col" style="width: 34%">Почему</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 600">ТД «Вершина-Юг»</th><td style="text-align: right">3 600 000 ₽</td><td>15 янв</td><td><span style="background: #FDE3E3; color: #A31F22; border-radius: 12px; padding: 3px 10px; font-size: 12px; font-weight: 600; white-space: nowrap">Высокий · 64%</span></td><td style="color: #3B4048">3 последние оплаты с задержкой 9–14 дней, обороты по счёту упали на 35%</td></tr>
+<tr><th scope="row" style="font-weight: 600">ООО «Логистика Плюс»</th><td style="text-align: right">1 500 000 ₽</td><td>22 янв</td><td><span style="background: #FFF0D9; color: #93370D; border-radius: 12px; padding: 3px 10px; font-size: 12px; font-weight: 600; white-space: nowrap">Средний · 31%</span></td><td style="color: #3B4048">Новый арбитражный иск от другого поставщика, оплаты пока вовремя</td></tr>
+<tr><th scope="row" style="font-weight: 600">АО «СтройМаркет-Регион»</th><td style="text-align: right">6 200 000 ₽</td><td>ежедневно</td><td><span style="background: #E3F4E8; color: #0E7A33; border-radius: 12px; padding: 3px 10px; font-size: 12px; font-weight: 600; white-space: nowrap">Низкий · 4%</span></td><td style="color: #3B4048">Платит в срок 24 месяца подряд</td></tr>
+<tr><th scope="row" style="font-weight: 600">ИП Сомов А. В.</th><td style="text-align: right">420 000 ₽</td><td>29 дек</td><td><span style="background: #E3F4E8; color: #0E7A33; border-radius: 12px; padding: 3px 10px; font-size: 12px; font-weight: 600; white-space: nowrap">Низкий · 7%</span></td><td style="color: #3B4048">Стабильные обороты, задержек нет</td></tr>
+<tr><th scope="row" style="font-weight: 600">ООО «Дом и Сад»</th><td style="text-align: right">980 000 ₽</td><td>3 фев</td><td><span style="background: #E3F4E8; color: #0E7A33; border-radius: 12px; padding: 3px 10px; font-size: 12px; font-weight: 600; white-space: nowrap">Низкий · 9%</span></td><td style="color: #3B4048">Сезонное снижение оборотов в норме для отрасли</td></tr>
+</tbody>
+</table>
+</div>
+<div style="background: #F7F8FA; border-radius: 12px; padding: 14px; line-height: 1.5"><strong>Что сделать:</strong> для ТД «Вершина-Юг» помощник предлагает запросить предоплату 30% и учесть в прогнозе оплату не раньше 25 января. Посмотреть, как это повлияет на деньги, можно во вкладке «Что если».</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{ isWhatIf }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<section style="flex: 1 1 300px; background: #FFFFFF; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box">
+<h2 style="margin: 0; font-size: 18px">Сценарий</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ presets }}" as="p" hint-placeholder-count="4">
+<button class="gh" data-on-click="{{ p.pick }}" style="background: #FFFFFF; border: 1px solid #CFD5DD; border-radius: 18px; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; min-height: 36px">{{ p.label }}</button>
+</sc-for>
+</div>
+<div><label for="r1" style="display: flex; justify-content: space-between; font-weight: 500"><span>Рост цен поставщиков</span><span>+{{ price }}%</span></label><input id="r1" type="range" min="0" max="30" step="1" value="{{ price }}" data-on-change="{{ onPrice }}"></div>
+<div><label for="r2" style="display: flex; justify-content: space-between; font-weight: 500"><span>Падение выручки</span><span>−{{ drop }}%</span></label><input id="r2" type="range" min="0" max="30" step="1" value="{{ drop }}" data-on-change="{{ onDrop }}"></div>
+<div><label for="r3" style="display: flex; justify-content: space-between; font-weight: 500"><span>Задержка оплаты ТД «Вершина-Юг»</span><span>{{ delay }} дн.</span></label><input id="r3" type="range" min="0" max="30" step="1" value="{{ delay }}" data-on-change="{{ onDelay }}"></div>
+</section>
+<section style="flex: 2 1 480px; min-width: 0; background: #FFFFFF; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
+<div style="background: #F7F8FA; border-radius: 12px; padding: 14px"><div style="color: #5B6470; font-size: 12px">Минимум остатка</div><div style="font-size: 20px; font-weight: 700; margin-top: 4px; color: {{ sc.minColor }}">{{ sc.minStr }}</div><div style="color: #5B6470; font-size: 12px">сейчас {{ ov.minStr }}</div></div>
+<div style="background: #F7F8FA; border-radius: 12px; padding: 14px"><div style="color: #5B6470; font-size: 12px">Дней с разрывом</div><div style="font-size: 20px; font-weight: 700; margin-top: 4px">{{ sc.negDays }}</div><div style="color: #5B6470; font-size: 12px">сейчас {{ ov.negDays }}</div></div>
+<div style="background: #F7F8FA; border-radius: 12px; padding: 14px"><div style="color: #5B6470; font-size: 12px">Остаток на 11 марта</div><div style="font-size: 20px; font-weight: 700; margin-top: 4px">{{ sc.endStr }}</div><div style="color: #5B6470; font-size: 12px">сейчас {{ ov.endStr }}</div></div>
+</div>
+<div style="position: relative; height: 240px; margin-left: 64px">
+<sc-for list="{{ sc.ylabels }}" as="y" hint-placeholder-count="4">
+<span style="position: absolute; left: -64px; width: 56px; text-align: right; top: {{ y.top }}; transform: translateY(-50%); font-size: 11px; color: #5B6470">{{ y.label }}</span>
+</sc-for>
+<svg viewBox="0 0 1000 260" preserveAspectRatio="none" style="width: 100%; height: 240px; display: block" role="img" aria-label="Прогноз остатка по сценарию">
+<path d="{{ sc.grid }}" fill="none" stroke="#E6E9EE" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+<path d="{{ sc.neg }}" fill="#F9CFD0"></path>
+<path d="{{ sc.zero }}" fill="none" stroke="#9AA3AE" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></path>
+<path d="{{ ov.line }}" fill="none" stroke="#9AA3AE" stroke-width="1.5" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"></path>
+<path d="{{ sc.line }}" fill="none" stroke="#2E6BD9" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
+</svg>
+</div>
+<div style="position: relative; height: 18px; margin-left: 64px">
+<sc-for list="{{ sc.ticks }}" as="k" hint-placeholder-count="4">
+<span style="position: absolute; left: {{ k.left }}; font-size: 12px; color: #5B6470; white-space: nowrap">{{ k.label }}</span>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: #5B6470">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 3px; background: #2E6BD9"></span>Сценарий</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 0; border-top: 2px dashed #9AA3AE"></span>Текущий прогноз</span>
+</div>
+<div style="background: #F7F8FA; border-radius: 12px; padding: 14px; line-height: 1.5">{{ sc.advice }}</div>
+<sc-if value="{{ scNeedsCredit }}" hint-placeholder-val="{{ false }}">
+<button class="btn" data-on-click="{{ openOffer }}" style="align-self: flex-start; background: #138A36; color: #FFFFFF; border: none; border-radius: 10px; padding: 12px 20px; font: inherit; font-weight: 600; cursor: pointer; min-height: 44px">Подобрать финансирование</button>
+</sc-if>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{ isTax }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border-radius: 14px; padding: 18px"><div style="color: #5B6470; font-size: 13px">Налоги до конца марта</div><div style="font-size: 24px; font-weight: 700; margin-top: 6px">9,2 млн ₽</div></div>
+<div style="background: #FFFFFF; border-radius: 14px; padding: 18px"><div style="color: #5B6470; font-size: 13px">Прогноз налоговой нагрузки на 2027 год</div><div style="font-size: 24px; font-weight: 700; margin-top: 6px">27,8 млн ₽</div><div style="color: #5B6470; font-size: 12px; margin-top: 4px">+12% к 2026 году</div></div>
+<div style="background: #FFFFFF; border-radius: 14px; padding: 18px"><div style="color: #5B6470; font-size: 13px">Ближайший платёж</div><div style="font-size: 24px; font-weight: 700; margin-top: 6px">28 декабря</div><div style="color: #5B6470; font-size: 12px; margin-top: 4px">единый налоговый платёж</div></div>
+</div>
+<section style="background: #FFFFFF; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px">Календарь налоговых платежей</h2>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 720px">
+<thead><tr>
+<th scope="col" style="width: 14%">Дата</th>
+<th scope="col" style="width: 40%">Что платим</th>
+<th scope="col" style="width: 18%; text-align: right">Сумма</th>
+<th scope="col" style="width: 28%">Денег хватит?</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 600">28 дек</th><td>ЕНП: НДФЛ и страховые взносы за ноябрь</td><td style="text-align: right">1 900 000 ₽</td><td><span style="color: #0E7A33; font-weight: 600">Да, останется 2,2 млн ₽</span></td></tr>
+<tr><th scope="row" style="font-weight: 600">28 янв</th><td>ЕНП: НДС за IV квартал (1/3), НДФЛ и взносы за декабрь</td><td style="text-align: right">2 300 000 ₽</td><td><span style="color: #0E7A33; font-weight: 600">Да, останется 1,5 млн ₽</span></td></tr>
+<tr><th scope="row" style="font-weight: 600">28 фев</th><td>ЕНП: НДС за IV квартал (2/3), НДФЛ и взносы за январь</td><td style="text-align: right">1 900 000 ₽</td><td><span style="color: #0E7A33; font-weight: 600">Да, останется 2,3 млн ₽</span></td></tr>
+<tr><th scope="row" style="font-weight: 600">28 мар</th><td>Налог на прибыль за 2026 год, НДС (3/3), НДФЛ и взносы</td><td style="text-align: right">3 100 000 ₽</td><td><span style="color: #93370D; font-weight: 600">Впритык: начните копить с февраля</span></td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Итого</th><td><br></td><td style="text-align: right">9 200 000 ₽</td><td><br></td></tr></tfoot>
+</table>
+</div>
+<div style="background: #F7F8FA; border-radius: 12px; padding: 14px; line-height: 1.5"><strong>Подсказка:</strong> НДС за IV квартал на 18% выше, чем за III, из-за роста продаж в ноябре. Помощник уже учёл это в прогнозе остатка. Чтобы не попасть в разрыв в марте, можно откладывать по 800 тыс. ₽ в месяц на налоговую копилку.</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{ isOffer }}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 20px; max-width: 760px">
+<button data-on-click="{{ back }}" style="align-self: flex-start; background: none; border: none; color: #0E7A33; font: inherit; cursor: pointer; padding: 8px 0; min-height: 44px">← К прогнозу</button>
+<div>
+<div style="color: #5B6470; font-size: 13px">Решение уже готово, документы не нужны</div>
+<h2 style="margin: 6px 0 0; font-size: 24px">Овердрафт на кассовый разрыв</h2>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px">
+<div style="background: #F7F8FA; border-radius: 12px; padding: 14px"><div style="color: #5B6470; font-size: 12px">Лимит</div><div style="font-size: 20px; font-weight: 700; margin-top: 4px">{{ creditStr }}</div></div>
+<div style="background: #F7F8FA; border-radius: 12px; padding: 14px"><div style="color: #5B6470; font-size: 12px">Включится</div><div style="font-size: 20px; font-weight: 700; margin-top: 4px">{{ gapStart }}</div><div style="color: #5B6470; font-size: 12px">сам, когда не хватит денег</div></div>
+<div style="background: #F7F8FA; border-radius: 12px; padding: 14px"><div style="color: #5B6470; font-size: 12px">Срок</div><div style="font-size: 20px; font-weight: 700; margin-top: 4px">28 дней</div><div style="color: #5B6470; font-size: 12px">погасится {{ repayStr }}</div></div>
+<div style="background: #F7F8FA; border-radius: 12px; padding: 14px"><div style="color: #5B6470; font-size: 12px">Стоимость</div><div style="font-size: 20px; font-weight: 700; margin-top: 4px">≈ {{ costStr }}</div><div style="color: #5B6470; font-size: 12px">демо-ставка 21% годовых</div></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<div style="flex: 1 1 220px; border: 1px solid #F3C2C3; border-radius: 12px; padding: 14px"><div style="color: #5B6470; font-size: 12px">Без овердрафта, минимум</div><div style="font-size: 20px; font-weight: 700; color: #A31F22; margin-top: 4px">{{ gapDepth2 }}</div></div>
+<div style="flex: 1 1 220px; border: 1px solid #B9E3C6; border-radius: 12px; padding: 14px"><div style="color: #5B6470; font-size: 12px">С овердрафтом, минимум</div><div style="font-size: 20px; font-weight: 700; color: #0E7A33; margin-top: 4px">{{ afterMin }}</div></div>
+</div>
+<p style="margin: 0; color: #5B6470; line-height: 1.5">Деньги банк выдаст только на те дни, когда остатка не хватает, и спишет их из первых поступлений. Если разрыва не случится, платить ничего не нужно.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button class="btn" data-on-click="{{ accept }}" style="background: #138A36; color: #FFFFFF; border: none; border-radius: 10px; padding: 14px 24px; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; min-height: 48px">Подключить</button>
+<button class="gh" data-on-click="{{ back }}" style="background: #FFFFFF; color: #1F2329; border: 1px solid #CFD5DD; border-radius: 10px; padding: 14px 24px; font: inherit; cursor: pointer; min-height: 48px">Не сейчас</button>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border-radius: 14px; padding: 32px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; max-width: 640px">
+<div style="width: 56px; height: 56px; border-radius: 50%; background: #E3F4E8; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8" fill="none" stroke="#138A36" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+<h2 style="margin: 0; font-size: 24px">Готово, разрыв закрыт</h2>
+<p style="margin: 0; color: #3B4048; line-height: 1.5">Овердрафт {{ creditStr }} включится {{ gapStart }} и погасится из поступлений {{ repayStr }}. Мы напомним за день и покажем, как изменился прогноз.</p>
+<button class="btn" data-on-click="{{ back }}" style="background: #138A36; color: #FFFFFF; border: none; border-radius: 10px; padding: 14px 24px; font: inherit; font-weight: 600; cursor: pointer; min-height: 48px">Посмотреть прогноз</button>
+</section>
+</sc-if>
+
+</main>
+</div>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1F2329; color: #FFFFFF; border-radius: 10px; padding: 12px 18px; font-size: 14px; max-width: 90vw">{{ toast }}</div>
+</sc-if>
+</div>
+</template>
+<script>
+class DCLogic{constructor(p){this.props=p||{};this.state={};}setState(p){Object.assign(this.state,p);if(window.__rerender)window.__rerender();}forceUpdate(){if(window.__rerender)window.__rerender();}}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'overview', view: 'main', horizon: 90, closed: false, price: 0, drop: 0, delay: 0, toast: '' };
+  }
+  day(i) {
+    const d = new Date(Date.UTC(2026, 11, 12 + i));
+    return { d: d.getUTCDate(), m: d.getUTCMonth(), dow: d.getUTCDay() };
+  }
+  label(i) {
+    const M = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    const t = this.day(i);
+    return t.d + ' ' + M[t.m];
+  }
+  build(p) {
+    const out = []; let b = 3400;
+    for (let i = 0; i < 90; i++) {
+      const t = this.day(i);
+      let f = -55;
+      const hol = t.m === 0 && t.d <= 11;
+      if (t.dow >= 1 && t.dow <= 5 && !hol) f += 600 * (1 - p.drop / 100);
+      if (i === 34 + p.delay) f += 3600 * (1 - p.drop / 100);
+      if (t.d === 20 || t.d === 5) f -= 2600;
+      if (t.d === 28) f -= (t.m === 0 ? 2300 : 1900);
+      if (t.d === 26) f -= 2400 * (1 + p.price / 100);
+      if (i === 17) f -= 1600;
+      if (t.d === 1) f -= 650;
+      if (p.credit && i === p.cDay) f += p.credit;
+      if (p.credit && i === p.cDay + 28) f -= p.credit * (1 + 0.21 * 28 / 365);
+      b += f; out.push(b);
+    }
+    return out;
+  }
+  money(k) {
+    const s = k < 0 ? '−' : '';
+    const a = Math.abs(k);
+    if (a >= 1000) return s + (a / 1000).toFixed(2).replace('.', ',') + ' млн ₽';
+    return s + Math.round(a) + ' тыс. ₽';
+  }
+  stats(bal) {
+    let mi = 0;
+    bal.forEach((v, i) => { if (v < bal[mi]) mi = i; });
+    const first = bal.findIndex((v) => v < 0);
+    let last = -1;
+    if (first >= 0) { last = first; while (last + 1 < bal.length && bal[last + 1] < 0) last++; }
+    return { mi, min: bal[mi], first, last, neg: bal.filter((v) => v < 0).length, end: bal[bal.length - 1] };
+  }
+  chart(bal, n) {
+    const s = bal.slice(0, n);
+    const W = 1000, H = 260, top = 14, bot = 14;
+    let lo = Math.min(0, ...s), hi = Math.max(...s);
+    const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+    const y = (v) => top + (hi - v) / (hi - lo) * (H - top - bot);
+    const x = (i) => i / (n - 1) * W;
+    const pts = s.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1));
+    const y0 = y(0).toFixed(1);
+    const line = 'M' + pts.join(' L');
+    const area = line + ' L' + W + ',' + y0 + ' L0,' + y0 + ' Z';
+    const negPts = s.map((v, i) => x(i).toFixed(1) + ',' + y(Math.min(v, 0)).toFixed(1));
+    const neg = 'M0,' + y0 + ' L' + negPts.join(' L') + ' L' + W + ',' + y0 + ' Z';
+    const step = (hi - lo) / 4;
+    const ylabels = []; let grid = '';
+    for (let k = 0; k <= 3; k++) {
+      const v = lo + step * (k + 0.5);
+      const yy = y(v);
+      grid += 'M0,' + yy.toFixed(1) + ' L' + W + ',' + yy.toFixed(1) + ' ';
+      ylabels.push({ top: (yy / H * 100).toFixed(1) + '%', label: (v / 1000).toFixed(1).replace('.', ',').replace('-', '−') + ' млн' });
+    }
+    const ticks = [{ left: '0%', label: 'Сегодня' }];
+    for (let i = 1; i < n; i++) {
+      const t = this.day(i);
+      if (t.d === 1 || (n <= 30 && (t.d === 15))) ticks.push({ left: (i / (n - 1) * 100).toFixed(1) + '%', label: this.label(i) });
+    }
+    if (n === 30) ticks.push({ left: '94%', label: this.label(29) });
+    let mi = 0; s.forEach((v, i) => { if (v < s[mi]) mi = i; });
+    return {
+      line, area, neg, grid, zero: 'M0,' + y0 + ' L' + W + ',' + y0, ylabels, ticks,
+      minLeft: (mi / (n - 1) * 100).toFixed(1) + '%', minTop: (y(s[mi]) / H * 100).toFixed(1) + '%',
+      minStr: this.money(s[mi]), minDate: this.label(mi), minColor: s[mi] < 0 ? '#D62D30' : '#138A36'
+    };
+  }
+  showToast(msg) {
+    this.setState({ toast: msg });
+    clearTimeout(this._t);
+    this._t = setTimeout(() => this.setState({ toast: '' }), 2600);
+  }
+  renderVals() {
+    const st = this.state;
+    const baseBal = this.build({ price: 0, drop: 0, delay: 0 });
+    const g = this.stats(baseBal);
+    const credit = Math.ceil(-g.min * 1.12 / 100) * 100;
+    const cp = st.closed ? { credit, cDay: g.first } : {};
+    const ovBal = this.build(Object.assign({ price: 0, drop: 0, delay: 0 }, cp));
+    const ovS = this.stats(ovBal);
+    const ov = Object.assign(this.chart(ovBal, st.horizon), {
+      minStr: this.money(ovS.min), minDate: this.label(ovS.mi), minColor: ovS.min < 0 ? '#D62D30' : '#138A36',
+      endStr: this.money(ovS.end), negDays: ovS.neg
+    });
+    if (st.horizon < 90) { const c = this.chart(ovBal, st.horizon); ov.minStr = c.minStr; ov.minDate = c.minDate; ov.minColor = c.minColor; }
+    const scBal = this.build(Object.assign({ price: st.price, drop: st.drop, delay: st.delay }, cp));
+    const scS = this.stats(scBal);
+    const sc = Object.assign(this.chart(scBal, 90), { endStr: this.money(scS.end), negDays: scS.neg, minStr: this.money(scS.min), minColor: scS.min < 0 ? '#D62D30' : '#138A36' });
+    const changed = st.price || st.drop || st.delay;
+    sc.advice = !changed ? 'Выберите готовый сценарий или подвиньте ползунки, чтобы увидеть, как изменятся деньги.'
+      : scS.neg === 0 ? 'В этом сценарии денег хватает на все платежи. Запас на самый трудный день: ' + this.money(scS.min) + '.'
+      : 'В этом сценарии денег не хватит ' + scS.neg + ' дн., в худший день ' + this.label(scS.mi) + ' минус ' + this.money(-scS.min) + '. Помощник может заранее подобрать финансирование или предложить перенос платежей поставщикам.';
+    const afterBal = this.build({ price: 0, drop: 0, delay: 0, credit, cDay: g.first });
+    const tabsDef = [['overview', 'Обзор'], ['counter', 'Контрагенты'], ['whatif', 'Что если'], ['tax', 'Налоги']];
+    const navDef = ['Главная', 'Счета и платежи', 'Выписки', 'Кредиты', 'Зарплатный проект', 'Документы', 'Финансовый помощник'];
+    const main = st.view === 'main';
+    return {
+      nowBalance: this.money(3400),
+      nav: navDef.map((l) => {
+        const on = l === 'Финансовый помощник';
+        return {
+          label: l, isNew: on,
+          style: 'display: flex; align-items: center; gap: 8px; text-align: left; border: none; border-radius: 10px; padding: 11px 12px; font: inherit; cursor: pointer; min-height: 44px; ' + (on ? 'background: #E3F4E8; color: #0E7A33; font-weight: 600' : 'background: transparent; color: #1F2329'),
+          go: () => on ? this.setState({ view: 'main', tab: 'overview' }) : this.showToast('В прототипе работает только раздел «Финансовый помощник»')
+        };
+      }),
+      tabs: tabsDef.map(([id, l]) => ({
+        label: l, pick: () => this.setState({ tab: id }),
+        style: 'background: none; border: none; border-bottom: 3px solid ' + (st.tab === id ? '#138A36' : 'transparent') + '; color: ' + (st.tab === id ? '#0E7A33' : '#3B4048') + '; font: inherit; font-weight: ' + (st.tab === id ? '600' : '500') + '; font-size: 15px; padding: 12px 14px; cursor: pointer; margin-bottom: -1px; min-height: 44px'
+      })),
+      horizons: [30, 60, 90].map((h) => ({
+        label: h + ' дней', pick: () => this.setState({ horizon: h }),
+        style: 'border: none; border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; min-height: 36px; ' + (st.horizon === h ? 'background: #FFFFFF; color: #1F2329; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08)' : 'background: transparent; color: #5B6470')
+      })),
+      presets: [
+        ['Поставщики +10%', { price: 10, drop: 0, delay: 0 }],
+        ['Сезонный спад −15%', { price: 0, drop: 15, delay: 0 }],
+        ['«Вершина-Юг» платит на 2 недели позже', { price: 0, drop: 0, delay: 14 }],
+        ['Сбросить', { price: 0, drop: 0, delay: 0 }]
+      ].map(([l, p]) => ({ label: l, pick: () => this.setState(p) })),
+      price: st.price, drop: st.drop, delay: st.delay,
+      onPrice: (e) => this.setState({ price: +e.target.value }),
+      onDrop: (e) => this.setState({ drop: +e.target.value }),
+      onDelay: (e) => this.setState({ delay: +e.target.value }),
+      ov, sc,
+      upcoming: [
+        { date: '20 дек', name: 'Зарплата', sum: '−2,60 млн ₽', color: '#1F2329' },
+        { date: '26 дек', name: 'ООО «ПромСталь», поставка', sum: '−2,40 млн ₽', color: '#1F2329' },
+        { date: '28 дек', name: 'Единый налоговый платёж', sum: '−1,90 млн ₽', color: '#1F2329' },
+        { date: '5 янв', name: 'Зарплата', sum: '−2,60 млн ₽', color: st.closed ? '#1F2329' : '#D62D30' },
+        { date: '15 янв', name: 'ТД «Вершина-Юг», оплата', sum: '+3,60 млн ₽', color: '#0E7A33' }
+      ],
+      isMain: main,
+      isOverview: main && st.tab === 'overview',
+      isCounter: main && st.tab === 'counter',
+      isWhatIf: main && st.tab === 'whatif',
+      isTax: main && st.tab === 'tax',
+      isOffer: st.view === 'offer',
+      isDone: st.view === 'done',
+      showAlertRed: main && !st.closed && g.first >= 0 && (st.tab === 'overview'),
+      showAlertGreen: main && st.closed && st.tab === 'overview',
+      scNeedsCredit: !st.closed && scS.neg > 0,
+      gapInDays: g.first, gapStart: this.label(g.first), gapEnd: this.label(g.last), gapDepth: this.money(-g.min), gapDepth2: this.money(g.min),
+      creditStr: this.money(credit), repayStr: this.label(g.first + 28),
+      costStr: Math.round(credit * 1000 * 0.21 * 28 / 365).toLocaleString('ru-RU') + ' ₽',
+      afterMin: this.money(this.stats(afterBal).min),
+      openOffer: () => this.setState({ view: 'offer' }),
+      back: () => this.setState({ view: 'main', tab: 'overview' }),
+      accept: () => this.setState({ closed: true, view: 'done' }),
+      resetDemo: () => this.setState({ closed: false, price: 0, drop: 0, delay: 0 }),
+      hasToast: !!st.toast, toast: st.toast
+    };
+  }
+}
+
+
+(function(){
+  function look(path,scope){path=path.trim();if(path==='true')return true;if(path==='false')return false;if(/^-?\d+(\.\d+)?$/.test(path))return +path;
+    var parts=path.split('.'),v=scope;for(var i=0;i<parts.length;i++){if(v==null)return undefined;v=v[parts[i]];}return v;}
+  var WHOLE=/^\s*\{\{([^}]+)\}\}\s*$/;
+  function interp(s,scope){return s.replace(/\{\{([^}]+)\}\}/g,function(_,p){var v=look(p,scope);return v==null?'':String(v);});}
+  function render(node,scope,out){
+    if(node.nodeType===3){out.push(document.createTextNode(interp(node.nodeValue,scope)));return;}
+    if(node.nodeType!==1)return;
+    var tag=node.localName;
+    if(tag==='sc-if'){var m=WHOLE.exec(node.getAttribute('value')||'');if(m&&look(m[1],scope)){node.childNodes.forEach(function(c){render(c,scope,out);});}return;}
+    if(tag==='sc-for'){var lm=WHOLE.exec(node.getAttribute('list')||'');var list=lm?look(lm[1],scope)||[]:[];var as=node.getAttribute('as')||'item';
+      list.forEach(function(it,ix){var s=Object.create(scope);s[as]=it;s.$index=ix;node.childNodes.forEach(function(c){render(c,s,out);});});return;}
+    var el=document.createElementNS(node.namespaceURI,tag);
+    for(var i=0;i<node.attributes.length;i++){var a=node.attributes[i],n=a.name,v=a.value;
+      if(n.indexOf('hint-')===0)continue;
+      if(n==='data-on-click'||n==='data-on-change'){var fm=WHOLE.exec(v);var fn=fm&&look(fm[1],scope);if(typeof fn==='function'){var ev=n==='data-on-click'?'click':(node.getAttribute('type')==='range'?'change':'input');el.addEventListener(ev,fn);}continue;}
+      var val=WHOLE.test(v)?(function(){var r=look(WHOLE.exec(v)[1],scope);return r==null?'':String(r);})():interp(v,scope);
+      el.setAttribute(n,val);if(n==='value'&&'value' in el)el.value=val;}
+    var kids=[];node.childNodes.forEach(function(c){render(c,scope,kids);});kids.forEach(function(k){el.appendChild(k);});
+    out.push(el);
+  }
+  var tpl=document.getElementById('tpl').content;
+  var root=document.getElementById('root');
+  var comp=new Component({});
+  window.__rerender=function(){var y=window.scrollY;var out=[];var vals=comp.renderVals();tpl.childNodes.forEach(function(c){render(c,vals,out);});
+    root.replaceChildren.apply(root,out);window.scrollTo(0,y);};
+  window.__rerender();
+})();
+
+</script>
+</body>
+</html>
